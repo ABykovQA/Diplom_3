@@ -12,6 +12,8 @@ import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 
 
+import java.io.File;
+import java.net.URL;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.Collection;
@@ -58,25 +60,30 @@ public class RegPageTest extends BrowserTest{
 
 
         if (browser.equalsIgnoreCase("chrome")) {
-                WebDriverManager.chromedriver().setup();
-                ChromeOptions options = new ChromeOptions();
-                options.addArguments("--start-maximized");
-                driver = new ChromeDriver(options);
-            } else if (browser.equalsIgnoreCase("yandex")) {
-                String browserPath = "C:\\Users\\Aleksey\\AppData\\Local\\Yandex\\YandexBrowser\\Application\\browser.exe";
-                WebDriverManager.chromedriver()
-                        .browserVersion("140")  // Указываем версию браузера
-                        .setup();
-
-                ChromeOptions options = new ChromeOptions();
-                options.setBinary(browserPath);
-                options.addArguments("--start-maximized");
-                driver = new ChromeDriver(options);
-            } else {
-                throw new IllegalArgumentException("Неподдерживаемый браузер: " + browser);
+            WebDriverManager.chromedriver().setup();
+            ChromeOptions options = new ChromeOptions();
+            options.addArguments("--start-maximized");
+            driver = new ChromeDriver(options);
+        } else if (browser.equalsIgnoreCase("yandex")) {
+            // Получаем путь к драйверу из resources
+            URL resourceUrl = getClass().getResource("/drivers/yandexdriver.exe");
+            if (resourceUrl == null) {
+                throw new RuntimeException("Driver not found in resources/drivers/");
             }
-            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+
+            File driverFile = new File(resourceUrl.getFile());
+            System.setProperty("webdriver.chrome.driver", driverFile.getAbsolutePath());
+
+            ChromeOptions options = new ChromeOptions();
+            String yandexPath = System.getenv("YANDEX_BROWSER_PATH");
+            options.setBinary(yandexPath);
+            options.addArguments("--start-maximized");
+            driver = new ChromeDriver(options);
+        } else {
+            throw new IllegalArgumentException("Неподдерживаемый браузер: " + browser);
         }
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+    }
 
     @Test
     @DisplayName("Регистрация тестового пользователя")

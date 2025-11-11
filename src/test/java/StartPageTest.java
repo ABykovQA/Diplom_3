@@ -13,6 +13,8 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 
+import java.io.File;
+import java.net.URL;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.Collection;
@@ -45,13 +47,18 @@ public class StartPageTest extends BrowserTest {
             options.addArguments("--start-maximized");
             driver = new ChromeDriver(options);
         } else if (browser.equalsIgnoreCase("yandex")) {
-            String browserPath = "C:\\Users\\Aleksey\\AppData\\Local\\Yandex\\YandexBrowser\\Application\\browser.exe";
-            WebDriverManager.chromedriver()
-                    .browserVersion("140")  // Указываем версию браузера
-                    .setup();
+            // Получаем путь к драйверу из resources
+            URL resourceUrl = getClass().getResource("/drivers/yandexdriver.exe");
+            if (resourceUrl == null) {
+                throw new RuntimeException("Driver not found in resources/drivers/");
+            }
+
+            File driverFile = new File(resourceUrl.getFile());
+            System.setProperty("webdriver.chrome.driver", driverFile.getAbsolutePath());
 
             ChromeOptions options = new ChromeOptions();
-            options.setBinary(browserPath);
+            String yandexPath = System.getenv("YANDEX_BROWSER_PATH");
+            options.setBinary(yandexPath);
             options.addArguments("--start-maximized");
             driver = new ChromeDriver(options);
         } else {
